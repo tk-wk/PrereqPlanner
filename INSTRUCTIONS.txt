@@ -1,0 +1,108 @@
+UP PREQ - PREREQUISITE PLANNER
+CMSC 142 Project
+
+UP PREQ helps UP Cebu students see which subjects they can take next,
+what happens if they fail one, and how to plan their remaining semesters.
+
+Courses: BS Computer Science, BS Biology, BS Mathematics, BS Statistics
+
+1. HOW TO RUN
+
+   1. Install the .NET 10 SDK.
+   2. Put the project in a folder with a short path, like C:\Projects\PrereqPlanner.
+      The database may not load if the path is too long.
+   3. Open a terminal in the project folder and type:  dotnet run
+      (or open PrereqPlanner.slnx in Visual Studio and press Run)
+   4. Open the http:// address shown in the terminal.
+   5. To stop the app, press Ctrl+C in the terminal.
+
+   The first run needs internet to download the SQLite package.
+   The database (planner.db) is made automatically.
+
+2. SIGNING UP
+
+   - Click Sign Up. Enter your student number, name, password and course.
+   - The student number must be 4 digits, a dash, then 5 digits.
+     Example: 2024-12345
+   - Remember your password. There is no password reset.
+   - Continue as Guest lets you try the app without an account.
+     Guest data is gone when you leave.
+
+3. SET UP YOUR PROFILE
+
+   - Click your name or the gear at the top right.
+   - Set your year and the semester you are enrolling in, then click
+     Save details. New accounts start at Year 1, 1st semester.
+   - To change your course, use Shift course. Your passed subjects are kept.
+
+4. CHECKLIST
+
+   - Tick the subjects you have passed. It saves right away.
+   - "Mark all up to here as passed" ticks that semester and all before it.
+   - Unticking a subject also unticks the subjects that need it.
+   - The Others section has consent of instructor, approved equivalents,
+     and subjects from outside your course.
+
+   What each status means:
+     Passed                     You ticked it.
+     Available                  You can take it this semester.
+     Available with ...         Take it together with the subject shown.
+     Not offered this semester  You can take it, but in another semester.
+     Locked, needs ...          You still need the subjects or units shown.
+
+
+5. PREREQUISITE CHECKER (Home page)
+
+   - Search a subject code or title, like MATH 55.
+   - It shows how many subjects come before it, and the first and latest one.
+
+6. GRAPHS
+
+   - Each box is a subject. An arrow goes from a prerequisite to the
+     subject that needs it.
+   - Click a subject:
+       Blue   subjects that come before it
+       Red    subjects that are blocked if you fail it
+       Green  subjects you passed
+   - The box above the graph shows when you can retake the subject and
+     if your graduation is delayed.
+   - Solid line = prerequisite, dashed line = corequisite,
+     dotted line = one of several options.
+   - A star means it needs consent, an approved equivalent, or units.
+
+7. SEMESTER PLANNER
+
+   - Shows a plan for all the subjects you have left, and when you finish.
+   - Each semester has at most 21 units, not counting PE and NSTP.
+   - Subjects in dark red are the longest chain. Failing one of these can
+     delay your graduation.
+
+8. HOW IT WORKS INSIDE
+
+   - The subjects are stored as a directed graph using an adjacency list.
+   - Topological sort (Kahn's algorithm): puts subjects in a valid order
+     and checks for cycles.
+   - BFS: finds the subjects blocked by a failed subject. Going backwards,
+     it finds everything needed before a subject.
+   - Greedy: fills the planner one semester at a time.
+   - Longest path in a DAG: finds the chain that takes the longest.
+   - Accounts are in a hashmap, with the student number as the key.
+     They are also saved in a SQLite database.
+
+   The algorithms are in CourseGraph.cs.
+
+9. LIMITATIONS
+
+   - Subjects are assumed to be offered only in the semester shown in the
+     study plan. PE and electives can be taken in either semester.
+   - The planner always gives a valid plan, but not always the shortest one.
+   - Electives are 3-unit slots. The app does not check the prerequisites of
+     the elective you choose.
+   - Grades are not tracked.
+
+10. PROBLEMS
+
+   - "The file is locked by PrereqPlanner": the app is already running.
+     Stop it, then run it again.
+   - "No such table" error: your planner.db is from an old version.
+     Delete planner.db and run the app again. This also deletes the accounts.
