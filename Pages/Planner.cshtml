@@ -1,0 +1,40 @@
+@page
+@model PlannerModel
+
+@{
+    ViewData["Title"] = "Semester Planner";
+}
+
+
+@if (Model.Plan.Count == 0)
+{
+    <p>You have passed every subject.</p>
+}
+else
+{
+    <p>You finish in <strong>@CourseGraph.SemesterName(Model.Plan.Last().Number)</strong>.</p>
+    <p>Longest chain: <strong>@string.Join(" → ", Model.Chain)</strong></p>
+    <p>Each semester has at most @CourseGraph.MaxUnits units, not counting PE and NSTP.</p>
+    @if (Model.NeedsConsent.Count > 0)
+    {
+        <p>★ This plan assumes you get the instructor's consent for @string.Join(", ", Model.NeedsConsent).</p>
+    }
+
+    <div class="plan">
+        @foreach (var semester in Model.Plan)
+        {
+            <section>
+                <h3>@CourseGraph.SemesterName(semester.Number)</h3>
+                <p>@semester.Units units</p>
+                <ul>
+                    @foreach (string code in semester.Codes)
+                    {
+                        <li class="@(Model.Chain.Contains(code) ? "chain" : "")">
+                            <a asp-page="/Graph" asp-route-subject="@code">@code</a>
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+}

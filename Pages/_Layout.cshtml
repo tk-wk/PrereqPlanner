@@ -1,0 +1,101 @@
+@{
+    var student = Accounts.Current(Context);
+    string title = ViewData["Title"] as string ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@(title == "" ? "UP PREQ" : title + " | UP PREQ")</title>
+    <link rel="icon" href="~/images/up.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap">
+    <link rel="stylesheet" href="~/style.css">
+</head>
+<body>
+    <header class="top">
+        <button class="icon" popovertarget="menu" aria-label="Open menu">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M9 3v18" /></svg>
+        </button>
+
+        <div class="pill">
+            <a class="brand" href="/"><img src="~/images/up.png" alt="">UP PREQ</a>
+            @if (student == null)
+            {
+                <nav>
+                    <a href="/Welcome">Home</a>
+                    <a href="/Welcome#services">Services</a>
+                </nav>
+            }
+            else
+            {
+                <nav>
+                    <a asp-page="/Index">Home</a>
+                    <a asp-page="/Checklist">Checklist</a>
+                    <a asp-page="/Graph" asp-route-subject="">Graphs</a>
+                    <a asp-page="/Planner">Planner</a>
+                </nav>
+                <a class="me" asp-page="/Profile">
+                    <span>@student.FullName</span>
+                    <span class="avatar">@student.Initials</span>
+                </a>
+            }
+        </div>
+
+        @if (student != null)
+        {
+            <a class="icon" asp-page="/Profile" aria-label="Profile settings">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.1 14H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.08-2.9l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.1V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 2.9 1.08l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.9 10H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>
+            </a>
+        }
+    </header>
+
+    <nav id="menu" popover>
+        <strong>Menu</strong>
+        @if (student == null)
+        {
+            <a href="/Welcome">Home</a>
+            <a asp-page="/Signup">Sign up</a>
+            <a asp-page="/Login">Log in</a>
+        }
+        else
+        {
+            <a asp-page="/Index">Home</a>
+            <a asp-page="/Checklist">Checklist</a>
+            <a asp-page="/Graph" asp-route-subject="">Graphs</a>
+            <a asp-page="/Planner">Semester planner</a>
+            <a asp-page="/Profile">Profile</a>
+            <form method="post" asp-page="/Login" asp-page-handler="Logout">
+                <button>@(student.IsGuest ? "Exit guest mode" : "Log out")</button>
+            </form>
+        }
+    </nav>
+
+    @if (title != "" && student != null)
+    {
+        <div class="banner"><h1>@title</h1></div>
+        <main class="page @ViewData["Wide"]">@RenderBody()</main>
+    }
+    else
+    {
+        <main>@RenderBody()</main>
+    }
+
+    <footer>
+        <div class="logos">
+            <img src="~/images/up.png" alt="University of the Philippines Cebu seal">
+            <img src="~/images/our.png" alt="OUR">
+        </div>
+        <section>
+            <h2>CMSC 142 Project</h2>
+            <ul>
+                <li>Chriscia Xanelle Llamas</li>
+                <li>Tyrone Gareth Cular</li>
+                <li>Jeb Theodore Silva</li>
+                <li>Andrei Brent Wahing</li>
+            </ul>
+        </section>
+    </footer>
+
+</body>
+</html>

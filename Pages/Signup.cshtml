@@ -1,0 +1,43 @@
+@page
+@model SignupModel
+@{
+    Layout = "_WelcomeLayout";
+    ViewData["Title"] = "Sign up";
+}
+
+<form method="post" class="account" onsubmit="this.querySelector('button').disabled = true">
+    <h1>Sign up</h1>
+    @if (Model.Error != "")
+    {
+        <p class="error" role="alert">@Model.Error</p>
+    }
+    <label for="number">Student number</label>
+    <input id="number" name="number" value="@Model.Form.Number" placeholder="2024-12345"
+           pattern="[0-9]{4}-[0-9]{5}" title="4 digits, a dash, then 5 digits" required autofocus>
+
+    <div class="two">
+        <div>
+            <label for="firstName">First name</label>
+            <input id="firstName" name="firstName" value="@Model.Form.FirstName" maxlength="60" required>
+        </div>
+        <div>
+            <label for="lastName">Last name</label>
+            <input id="lastName" name="lastName" value="@Model.Form.LastName" maxlength="60" required>
+        </div>
+    </div>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required>
+
+    <label for="course">Course</label>
+    <select id="course" name="course" required>
+        <option value="">Pick your course</option>
+        @foreach (string course in Accounts.Courses.Keys)
+        {
+            <option value="@course" selected="@(course == Model.Form.Course)">@course</option>
+        }
+    </select>
+
+    <button class="button">Sign Up</button>
+    <p>Already have an account? <a asp-page="/Login">Log in</a></p>
+</form>

@@ -1,0 +1,115 @@
+@page
+@model IndexModel
+@{
+    ViewData["Pager"] = true;
+    var student = Model.Student;
+}
+
+<section class="hero">
+    <img class="current" src="~/images/campus.png" alt="">
+    <img src="~/images/oblation.png" alt="">
+    <img src="~/images/management.webp" alt="">
+    <span class="ring" style="right:-120px; bottom:-70px"></span>
+    <div>
+        <h1>@Model.Greeting<br><em>@(student.Nickname != "" ? student.Nickname : student.FirstName)!</em></h1>
+        <a class="button" href="#checklist-section">View Checklist</a>
+    </div>
+    <div class="dots">
+        <button class="current" aria-label="Show photo 1"></button>
+        <button aria-label="Show photo 2"></button>
+        <button aria-label="Show photo 3"></button>
+    </div>
+</section>
+
+<section class="block" id="checker">
+    <span class="ring" style="left:-170px; bottom:-120px"></span>
+    <h2>Prerequisite Checker</h2>
+    <p class="lead">Check if a course has a needed prerequisite.</p>
+
+    <form class="search" action="/#checker">
+        <input id="subject" name="subject" type="search" list="subjects" value="@Model.Search"
+               placeholder="Search a subject, like MATH 55" aria-label="Subject">
+        <button aria-label="Search">
+            <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" /><path d="M15 15l6 6" /></svg>
+        </button>
+        <button type="button" class="round" aria-label="Type another subject" onclick="subject.value = ''; subject.focus()">
+            <svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4a2.1 2.1 0 0 1 4 4L9 19z" /></svg>
+        </button>
+        <datalist id="subjects">
+            @foreach (var s in Model.Graph.Subjects.Values)
+            {
+                <option value="@s.Code">@s.Title</option>
+            }
+        </datalist>
+    </form>
+
+    @if (Model.Checked == null)
+    {
+        <p class="lead">@(Model.Search == "" ? "You passed every subject that has prerequisites." : $"No subject in your course matches “{Model.Search}”.")</p>
+    }
+    else
+    {
+        <div class="card">
+            <h3><a asp-page="/Graph" asp-route-subject="@Model.Checked.Code">@Model.Checked.Code</a> <span>@Model.Checked.Title</span></h3>
+            <div class="facts">
+                <div class="count">
+                    <strong>@Model.Needed.Count</strong>
+                    @(Model.Needed.Count == 1 ? "Prerequisite" : "Prerequisites")<br>Needed
+                </div>
+                @if (Model.Needed.Count > 0)
+                {
+                    <div><strong>@Model.Needed.First()</strong> First Prerequisite<br>Needed</div>
+                }
+                @if (Model.Needed.Count > 1)
+                {
+                    <div><strong>@Model.Needed.Last()</strong> Latest Prerequisite<br>Needed</div>
+                }
+            </div>
+            @if (Model.Needed.Count > 2)
+            {
+                <p>In order: @string.Join(" → ", Model.Needed)</p>
+            }
+            <p>Status: @Model.GetStatus(Model.Checked)</p>
+        </div>
+    }
+</section>
+
+<section class="block pink" id="checklist-section">
+    <h2>Checklist</h2>
+    <p class="lead">Plan your Iskolar journey ahead to accomplish needed prerequisites for all incoming courses.</p>
+    <partial name="_Checklist" model="Model" />
+</section>
+
+<section class="block">
+    <span class="ring" style="right:-130px; top:-130px"></span>
+    <h2>Semester Planner</h2>
+    @if (Model.Finish == "")
+    {
+        <p class="lead">You have passed every subject.</p>
+    }
+    else
+    {
+        <p class="lead">With the subjects you have left, you finish in <strong>@Model.Finish</strong>.</p>
+        <a class="button" asp-page="/Planner">View Plan</a>
+    }
+</section>
+
+<script>
+    // Photo slideshow. It stops once a dot is clicked.
+    const photos = document.querySelectorAll(".hero img");
+    const dots = document.querySelectorAll(".dots button");
+    let photo = 0;
+
+    function showPhoto(number) {
+        photos[photo].classList.remove("current");
+        dots[photo].classList.remove("current");
+        photo = number;
+        photos[photo].classList.add("current");
+        dots[photo].classList.add("current");
+    }
+
+    let timer;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        timer = setInterval(() => showPhoto((photo + 1) % photos.length), 6000);
+    dots.forEach((dot, i) => dot.onclick = () => { clearInterval(timer); showPhoto(i); });
+</script>

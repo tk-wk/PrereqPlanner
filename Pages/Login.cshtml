@@ -1,0 +1,22 @@
+@page
+@model LoginModel
+@{
+    Layout = "_WelcomeLayout";
+    ViewData["Title"] = "Log in";
+}
+
+<form method="post" class="account">
+    <h1>Log in</h1>
+    @if (Model.Error != "")
+    {
+        <p class="error" role="alert">@Model.Error</p>
+    }
+    <label for="number">Student number</label>
+    <input id="number" name="number" value="@Model.Number" placeholder="2024-12345" required autofocus>
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required>
+
+    <button class="button">Log In</button>
+    <p>No account yet? <a asp-page="/Signup">Sign up</a></p>
+</form>

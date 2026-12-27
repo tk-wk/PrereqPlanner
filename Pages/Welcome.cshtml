@@ -1,0 +1,38 @@
+@page
+@model WelcomeModel
+@{
+    Layout = "_WelcomeLayout";
+}
+
+<div class="logos">
+    <img src="~/images/up.png" alt="University of the Philippines Cebu seal">
+    <img src="~/images/our.png" alt="OUR">
+</div>
+<h1>Your <em>Iskolar</em> journey made complete.</h1>
+<div class="buttons">
+    <a class="button" asp-page="/Signup">Sign Up</a>
+    <a class="button white" asp-page="/Login">Log In</a>
+</div>
+<form method="post" asp-page-handler="Guest">
+    <button class="link">Continue as Guest…</button>
+</form>
+
+@section After {
+    <section id="services" class="block">
+        <h2>Services</h2>
+        <div class="services">
+            <div>
+                <h3>Checklist</h3>
+                <p>Tick the subjects you passed and see which ones you can take next.</p>
+            </div>
+            <div>
+                <h3>Graphs</h3>
+                <p>See how your subjects are connected and what happens if you fail one.</p>
+            </div>
+            <div>
+                <h3>Semester planner</h3>
+                <p>Get a plan for the subjects you have left, one semester at a time.</p>
+            </div>
+        </div>
+    </section>
+}

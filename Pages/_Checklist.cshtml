@@ -1,0 +1,139 @@
+@model ChecklistModel
+@{
+    // On the home page, only one semester is shown at a time
+    bool pager = ViewData["Pager"] != null;
+    var student = Model.Student;
+    var course = Accounts.Courses[student.Course];
+    string[] terms = { "1st Sem", "2nd Sem", "Midyear" };
+    string[] years = { "1st", "2nd", "3rd" };
+    int now = (student.Year - 1) * 3 + student.Term - 1;
+}
+
+<div class="student">
+    <span class="avatar">@student.Initials</span>
+    <h3>@student.FullName</h3>
+    <div class="tags">
+        <a class="round" asp-page="/Profile" aria-label="Edit your year, semester or course">
+            <svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4a2.1 2.1 0 0 1 4 4L9 19z" /></svg>
+        </a>
+        <span>@terms[student.Term - 1]</span>
+        <span>@(student.Year <= 3 ? years[student.Year - 1] : student.Year + "th") Year</span>
+        <span class="wide">@course.Name</span>
+    </div>
+</div>
+
+@if (student.IsGuest)
+{
+    <p class="note">You are using the app as a guest. Your ticks are gone once you leave.</p>
+}
+@if (course.Retention != "")
+{
+    <p class="note"><strong>Retention rule:</strong> @course.Retention</p>
+}
+
+<form method="post" id="checklist">
+    <input type="hidden" name="course" value="@student.Course">
+    <div class="tools">
+        <button class="plain" asp-page-handler="Clear" onclick="return confirm('Untick every subject you passed?')">Clear all</button>
+        @if (pager)
+        {
+            <button type="button" class="round" id="previous" aria-label="Previous semester">
+                <svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7" /></svg>
+            </button>
+            <button type="button" class="round" id="next" aria-label="Next semester">
+                <svg viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7" /></svg>
+            </button>
+        }
+    </div>
+
+    @foreach (var semester in Model.Graph.Subjects.Values.GroupBy(s => s.Semester))
+    {
+        <section class="semester" data-semester="@semester.Key">
+            <div class="semester-title">
+                <h3>@CourseGraph.SemesterName(semester.Key)</h3>
+                <button class="plain" asp-page-handler="MarkUpTo" name="semester" value="@semester.Key">Mark all up to here as passed</button>
+            </div>
+            <table>
+                @foreach (var subject in semester)
+                {
+                    string status = Model.GetStatus(subject);
+                    bool passed = Model.Passed.Contains(subject.Code);
+                    <tr>
+                        <td class="check">
+                            <input type="checkbox" name="passed" value="@subject.Code" checked="@passed"
+                                   disabled="@(!passed && !Model.CanBePassed(subject))"
+                                   onchange="save()" aria-label="Passed @subject.Code">
+                        </td>
+                        <td class="code"><a asp-page="/Graph" asp-route-subject="@subject.Code">@subject.Code</a></td>
+                        <td>@subject.Title</td>
+                        <td class="units">@(subject.CountsUnits ? subject.Units : $"({subject.Units})")</td>
+                        <td class="status @status.Split(' ')[0].ToLower()">@status</td>
+                    </tr>
+                }
+            </table>
+        </section>
+    }
+
+    <section class="semester">
+        <div class="semester-title"><h3>Others</h3></div>
+        <table>
+            @foreach (string code in Model.Graph.AdjList.Keys.Where(c => !Model.Graph.Subjects.ContainsKey(c)))
+            {
+                <tr>
+                    <td class="check">
+                        <input type="checkbox" name="passed" value="@code" checked="@Model.Passed.Contains(code)"
+                               onchange="save()" aria-label="@code">
+                    </td>
+                    <td class="code">@code</td>
+                    <td>
+                        @Model.OutsideLabel(code)
+                        (can be used for @string.Join(", ", Model.Graph.AdjList[code].Select(e => e.To)))
+                    </td>
+                </tr>
+            }
+            @if (Model.PassedElsewhere().Count > 0)
+            {
+                <tr>
+                    <td></td>
+                    <td colspan="2">Passed, but not part of this course: @string.Join(", ", Model.PassedElsewhere())</td>
+                </tr>
+            }
+        </table>
+    </section>
+</form>
+
+<script>
+    // Keep the scroll position when the page reloads after saving
+    function save() {
+        checklist.requestSubmit();
+    }
+    checklist.addEventListener("submit", () => {
+        sessionStorage.scroll = window.scrollY;
+        history.replaceState(null, "", location.pathname); // a #section in the address would scroll the page again
+    });
+    if (sessionStorage.scroll) window.scrollTo({ top: sessionStorage.scroll, behavior: "instant" });
+    sessionStorage.removeItem("scroll");
+</script>
+
+@if (pager)
+{
+    <script>
+        const semesters = [...document.querySelectorAll(".semester")];
+
+        // Start at the student's own semester, or at the one that was open before saving
+        let page = semesters.findLastIndex(s => s.dataset.semester <= @now);
+        if (sessionStorage.page) page = Number(sessionStorage.page);
+        sessionStorage.removeItem("page");
+
+        function show(number) {
+            page = Math.max(0, Math.min(number, semesters.length - 1));
+            semesters.forEach((s, i) => s.hidden = i != page);
+            previous.disabled = page == 0;
+            next.disabled = page == semesters.length - 1;
+        }
+        previous.onclick = () => show(page - 1);
+        next.onclick = () => show(page + 1);
+        checklist.addEventListener("submit", () => sessionStorage.page = page);
+        show(page);
+    </script>
+}

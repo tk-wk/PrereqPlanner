@@ -1,0 +1,24 @@
+@{
+    Layout = "_Layout";
+
+    // The wave goes left and right every 70 pixels
+    string wave = "C85 35 45 35 45 70";
+    for (int y = 70; y < 840; y += 70)
+    {
+        int x = y / 70 % 2 == 0 ? 45 : 85;
+        wave += $" S{x} {y + 35} {x} {y + 70}";
+    }
+}
+<div class="welcome">
+    <section class="panel">
+        <span class="ring" style="left:-130px; bottom:-130px"></span>
+        @RenderBody()
+    </section>
+    <div class="photo"><span class="ring" style="right:-110px; top:-110px"></span></div>
+    <svg class="wave" viewBox="0 0 150 840" preserveAspectRatio="none" aria-hidden="true">
+        <g transform="translate(45 0)"><path d="M85 0 @wave L24 840 L24 0Z" fill="#4c1512" /></g>
+        <path d="M85 0 @wave" stroke="#338a24" />
+        <g transform="translate(45 0)"><path d="M85 0 @wave" stroke="#d3a500" /></g>
+    </svg>
+</div>
+@RenderSection("After", required: false)

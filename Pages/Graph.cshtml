@@ -1,0 +1,114 @@
+@page
+@model GraphModel
+@{
+    ViewData["Title"] = "Graphs";
+    ViewData["Wide"] = "wide";
+    var course = Accounts.Courses[Model.Student.Course];
+    var layout = Model.Layout;
+    var selected = Model.Selected;
+
+    // Faded lines are drawn first, so the important ones are on top
+    var lines = Model.Graph.AdjList
+        .Where(a => layout.Column.ContainsKey(a.Key))
+        .SelectMany(a => a.Value.Select(edge => (From: a.Key, edge.To, Css: Model.EdgeClass(a.Key, edge))))
+        .OrderBy(line => line.Css.Contains("faded") ? 0 : 1);
+}
+
+@if (course.Retention != "")
+{
+    <p class="note"><strong>Retention rule:</strong> @course.Retention</p>
+}
+
+<div class="graph-bar" id="graph">
+    <h2>@course.Name, @course.Curriculum</h2>
+    <a href="@Model.Link(selected?.Code, !Model.ShowOutside)">@(Model.ShowOutside ? "Hide" : "Show") alternatives outside the study plan</a>
+</div>
+
+@if (selected == null)
+{
+    <p>Click a subject to see what comes before it and what happens if you fail it. Subjects that are not connected to any other are not shown.</p>
+}
+else
+{
+    <section class="result info">
+        <h3>@selected.Code: @selected.Title</h3>
+        <div>
+            <p><strong>Prerequisites:</strong> @(selected.Prereqs.Count == 0 ? "None" : Model.Prerequisites())</p>
+            @foreach (var rule in selected.UnitRules)
+            {
+                <p>★ Needs @rule.MinUnits @rule.Counts.Replace(" ", "/") units@(rule.NotCounted == "" ? "" : $" (not counting {rule.NotCounted})"). You have @Model.Graph.UnitsPassed(selected, rule, Model.Passed).</p>
+            }
+            <p>@Model.Outcome</p>
+            <p><a href="@Model.Link(null, Model.ShowOutside)">Clear selection</a></p>
+        </div>
+        <div>
+            @if (Model.Blocked.Count == 0)
+            {
+                <p><strong>Failing this does not block any other subject.</strong></p>
+            }
+            else
+            {
+                <p><strong>Failing this blocks @Model.Blocked.Count @(Model.Blocked.Count == 1 ? "subject" : "subjects"):</strong></p>
+                @foreach (var step in Model.Blocked.GroupBy(b => b.Value))
+                {
+                    <p>@step.Key @(step.Key == 1 ? "step" : "steps") away: @string.Join(", ", step.Select(b => b.Key))</p>
+                }
+            }
+            @if (Model.DelayedByUnits.Count > 0)
+            {
+                <p>★ It also delays @string.Join(", ", Model.DelayedByUnits), because you will not have enough units yet.</p>
+            }
+        </div>
+    </section>
+}
+
+<div class="legend">
+    <span><i class="passed"></i>Passed</span>
+    @if (selected != null)
+    {
+        <span><i class="needed"></i>Comes before @selected.Code</span>
+        <span><i class="blocked"></i>Blocked if you fail @selected.Code</span>
+    }
+    <span><i class="line"></i>Prerequisite</span>
+    <span><i class="line dashed"></i>Corequisite</span>
+    <span><i class="line dotted"></i>One of several options</span>
+    <span>★ Consent, an approved equivalent (EQ) or units</span>
+</div>
+
+<div class="scroll">
+    <svg viewBox="0 0 @layout.Width @layout.Height" style="max-width: @(layout.Width * 5 / 4)px">
+        <defs>
+            <marker id="arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M0 0L8 4L0 8z" />
+            </marker>
+        </defs>
+
+        @for (int i = 0; i < layout.Headings.Count; i++)
+        {
+            <g>
+                @if (i % 2 == 0)
+                {
+                    <rect class="stripe" x="@(layout.X(i) - 16)" y="0" width="@(GraphLayout.BoxWidth + 32)" height="@layout.Height" />
+                }
+                <text class="heading" x="@(layout.X(i) + GraphLayout.BoxWidth / 2)" y="22">@layout.Headings[i]</text>
+            </g>
+        }
+
+        @foreach (var line in lines)
+        {
+            <path class="@line.Css" d="@layout.Line(line.From, line.To)" marker-end="url(#arrow)" />
+        }
+
+        @foreach (var (code, column) in layout.Column)
+        {
+            int x = layout.X(column);
+            int y = (int)Math.Round(layout.Y[code]);
+            <a href="@Model.Link(code, Model.ShowOutside)">
+                <g class="@Model.BoxClass(code)">
+                    <rect x="@x" y="@(y - GraphLayout.BoxHeight / 2)" width="@GraphLayout.BoxWidth" height="@GraphLayout.BoxHeight" rx="8" />
+                    <text x="@(x + GraphLayout.BoxWidth / 2)" y="@y">@Model.BoxText(code)</text>
+                </g>
+            </a>
+        }
+    </svg>
+</div>

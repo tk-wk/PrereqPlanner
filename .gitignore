@@ -1,0 +1,4 @@
+bin/
+obj/
+planner.db
+.vs/

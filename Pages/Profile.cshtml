@@ -1,0 +1,69 @@
+@page
+@model ProfileModel
+@{
+    ViewData["Title"] = "Profile";
+    var student = Model.Student;
+}
+
+@if (Model.Message != null)
+{
+    <p class="note" role="status">@Model.Message</p>
+}
+@if (Model.Error != "")
+{
+    <p class="error" role="alert">@Model.Error</p>
+}
+
+<div class="profile">
+    <form method="post" class="result">
+        <h3>Your details</h3>
+        <p>@(student.IsGuest ? "Guest. Nothing here is saved once you leave." : "Student number: " + student.Number)</p>
+
+        <label for="firstName">First name</label>
+        <input id="firstName" name="firstName" value="@student.FirstName" maxlength="60" required>
+        <label for="lastName">Last name</label>
+        <input id="lastName" name="lastName" value="@student.LastName" maxlength="60">
+        <label for="nickname">Nickname (used in the greeting)</label>
+        <input id="nickname" name="nickname" value="@student.Nickname" maxlength="30">
+
+        <div class="two">
+            <div>
+                <label for="year">Year</label>
+                <select id="year" name="year">
+                    @for (int y = 1; y <= 8; y++)
+                    {
+                        <option value="@y" selected="@(y == student.Year)">Year @y</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="term">Semester you are enrolling in</label>
+                <select id="term" name="term">
+                    <option value="1" selected="@(student.Term == 1)">1st semester</option>
+                    <option value="2" selected="@(student.Term == 2)">2nd semester</option>
+                    <option value="3" selected="@(student.Term == 3)">Midyear</option>
+                </select>
+            </div>
+        </div>
+        <button class="button">Save details</button>
+    </form>
+
+    <div>
+        <form method="post" asp-page-handler="Shift" class="result">
+            <h3>Shift course</h3>
+            <p>You are in @student.Course (@Accounts.Courses[student.Course].Curriculum). Your passed subjects are kept when you shift.</p>
+            <label for="course">New course</label>
+            <select id="course" name="course">
+                @foreach (string course in Accounts.Courses.Keys)
+                {
+                    <option value="@course" selected="@(course == student.Course)">@course</option>
+                }
+            </select>
+            <button class="button">Shift course</button>
+        </form>
+
+        <form method="post" asp-page="/Login" asp-page-handler="Logout" class="result">
+            <button class="button white">@(student.IsGuest ? "Exit guest mode" : "Log out")</button>
+        </form>
+    </div>
+</div>
