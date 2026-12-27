@@ -1,0 +1,17 @@
+AI DISCLOSURE
+
+We used Claude (Anthropic) as a coding assistant in this project.
+
+What AI did:
+- Added comments in our code so that its easier to read for outsiders
+- Turned the official study plans into the data in database.sql
+- Ran tests to find bugs that we were not able to find
+- Proofreading for some items like INSTRUCTIONS.txt
+
+What we did:
+- Coded the project
+- Ran manual tests ourselves
+- Came up with the idea and chose the features
+- Set the rules, such as when subjects are offered, corequisites, special requirements and course shifting
+- Designed the interface in our own mockups, through figma
+- Tried out the app and decided what to change
