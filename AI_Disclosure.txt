@@ -7,6 +7,7 @@ What AI did:
 - Turned the official study plans into the data in database.sql
 - Ran tests to find bugs that we were not able to find
 - Proofreading for some items like INSTRUCTIONS.txt
+- Helped correct plenty of frontend/UI formatting. Design, palette, and icons are still from us.
 
 What we did:
 - Coded the project
