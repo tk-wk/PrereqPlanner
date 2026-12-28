@@ -1,6 +1,6 @@
 # Prerequisite Planner
 
-Shows students which subjects they can take next, what happens if they fail one, and a plan for their remaining semesters. Covers BS Computer Science, BS Biology and BS Mathematics (2018 curricula) and BS Statistics (2021 curriculum) of UP Cebu.
+Shows students which subjects they can take next, what happens if they fail one, and a plan for their remaining semesters. Covers BS Computer Science, BS Biology and BS Mathematics and BS Statistics of UP Cebu. Based on the 2018 study plans of each course.
 
 ## How to run
 
